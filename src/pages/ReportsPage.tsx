@@ -109,7 +109,7 @@ function RangeSelect({
       value={String(value)}
       onValueChange={(val) => onChange(Number(val))}
     >
-      <SelectTrigger className="w-44">
+      <SelectTrigger className="w-full sm:w-44">
         <SelectValue placeholder="Date range" />
       </SelectTrigger>
       <SelectContent>
@@ -169,11 +169,11 @@ export function ReportsPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="mb-6">
-          <TabsTrigger value="delivery">Delivery</TabsTrigger>
-          <TabsTrigger value="failures">Failures</TabsTrigger>
-          <TabsTrigger value="scheduler">Scheduler</TabsTrigger>
-          <TabsTrigger value="activity">User Activity</TabsTrigger>
+        <TabsList className="mb-6 h-auto w-full flex-wrap justify-start">
+          <TabsTrigger className="flex-1 whitespace-normal text-center sm:flex-none" value="delivery">Delivery</TabsTrigger>
+          <TabsTrigger className="flex-1 whitespace-normal text-center sm:flex-none" value="failures">Failures</TabsTrigger>
+          <TabsTrigger className="flex-1 whitespace-normal text-center sm:flex-none" value="scheduler">Scheduler</TabsTrigger>
+          <TabsTrigger className="flex-1 whitespace-normal text-center sm:flex-none" value="activity">User Activity</TabsTrigger>
         </TabsList>
 
         <TabsContent value="delivery">
@@ -189,7 +189,7 @@ export function ReportsPage() {
             <div className="text-text-muted text-sm py-12 text-center">Loading delivery report...</div>
           ) : deliveryData ? (
             <>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 <StatCard
                   label="Total Due"
                   value={deliveryData.total_due}
@@ -216,7 +216,7 @@ export function ReportsPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4 mb-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                 <div className="bg-surface border border-border rounded-lg p-4 text-text">
                   Avg attempts before delivery: {deliveryData.avg_attempts ?? 0}
                 </div>
@@ -255,8 +255,8 @@ export function ReportsPage() {
                       <TableRow>
                         <TableHead>User</TableHead>
                         <TableHead>Total</TableHead>
-                        <TableHead>Delivered</TableHead>
-                        <TableHead>Missed</TableHead>
+                        <TableHead className="hidden sm:table-cell">Delivered</TableHead>
+                        <TableHead className="hidden sm:table-cell">Missed</TableHead>
                         <TableHead>Success Rate</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -266,9 +266,17 @@ export function ReportsPage() {
                         return (
                           <TableRow key={row.name}>
                             <TableCell className="font-medium text-text">{row.name}</TableCell>
-                            <TableCell>{row.total}</TableCell>
-                            <TableCell>{row.delivered}</TableCell>
-                            <TableCell>{row.missed}</TableCell>
+                            <TableCell>
+                              {row.total}
+                              <div className="mt-1 text-xs text-text-muted sm:hidden">
+                                Delivered: {row.delivered}
+                              </div>
+                              <div className="mt-1 text-xs text-text-muted sm:hidden">
+                                Missed: {row.missed}
+                              </div>
+                            </TableCell>
+                            <TableCell className="hidden sm:table-cell">{row.delivered}</TableCell>
+                            <TableCell className="hidden sm:table-cell">{row.missed}</TableCell>
                             <TableCell className={successRateClass(rate)}>{rate || 0}%</TableCell>
                           </TableRow>
                         )
@@ -375,7 +383,7 @@ export function ReportsPage() {
           ) : schedulerData ? (
             <>
               <div className="bg-surface border border-border rounded-lg p-4 mb-6">
-                <div className="flex items-center justify-between gap-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className={`flex items-center gap-2 text-sm font-medium ${status.text}`}>
                     <span className={`h-3 w-3 rounded-full ${status.dot}`} />
                     <span>{status.label} — last run {lastRunAgo}</span>
@@ -392,20 +400,28 @@ export function ReportsPage() {
                     <TableHeader>
                       <TableRow>
                         <TableHead>Time</TableHead>
-                        <TableHead>Due</TableHead>
-                        <TableHead>Processed</TableHead>
-                        <TableHead>Failed</TableHead>
+                        <TableHead className="hidden sm:table-cell">Due</TableHead>
+                        <TableHead className="hidden sm:table-cell">Processed</TableHead>
+                        <TableHead className="hidden sm:table-cell">Failed</TableHead>
                         <TableHead>Status</TableHead>
-                        <TableHead>Duration</TableHead>
+                        <TableHead className="hidden sm:table-cell">Duration</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {(schedulerData.last_10_runs ?? []).map((run) => (
                         <TableRow key={run.executed_at}>
-                          <TableCell className="text-sm text-text">{formatDateTime(run.executed_at)}</TableCell>
-                          <TableCell>{run.reminders_due}</TableCell>
-                          <TableCell>{run.reminders_processed}</TableCell>
-                          <TableCell>{run.reminders_failed}</TableCell>
+                          <TableCell className="text-sm text-text">
+                            {formatDateTime(run.executed_at)}
+                            <div className="mt-1 text-xs text-text-muted sm:hidden">
+                              Due: {run.reminders_due} | Processed: {run.reminders_processed} | Failed: {run.reminders_failed}
+                            </div>
+                            <div className="mt-1 text-xs text-text-muted sm:hidden">
+                              Duration: {run.duration_ms}ms
+                            </div>
+                          </TableCell>
+                          <TableCell className="hidden sm:table-cell">{run.reminders_due}</TableCell>
+                          <TableCell className="hidden sm:table-cell">{run.reminders_processed}</TableCell>
+                          <TableCell className="hidden sm:table-cell">{run.reminders_failed}</TableCell>
                           <TableCell>
                             <div className={run.edge_function_status === 200 && !run.error_message ? 'text-success' : 'text-destructive'}>
                               {run.edge_function_status === 200 && !run.error_message ? '✓' : '✕'}
@@ -414,7 +430,7 @@ export function ReportsPage() {
                               <div className="text-destructive text-xs">{run.error_message}</div>
                             )}
                           </TableCell>
-                          <TableCell>{run.duration_ms}ms</TableCell>
+                          <TableCell className="hidden sm:table-cell">{run.duration_ms}ms</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
@@ -455,37 +471,51 @@ export function ReportsPage() {
                     <TableRow>
                       <TableHead>User</TableHead>
                       <TableHead>Status</TableHead>
-                      <TableHead>Total</TableHead>
-                      <TableHead>IVR</TableHead>
-                      <TableHead>Admin</TableHead>
-                      <TableHead>Delivered</TableHead>
-                      <TableHead>Missed</TableHead>
-                      <TableHead>Pending</TableHead>
+                      <TableHead className="hidden sm:table-cell">Total</TableHead>
+                      <TableHead className="hidden sm:table-cell">IVR</TableHead>
+                      <TableHead className="hidden sm:table-cell">Admin</TableHead>
+                      <TableHead className="hidden sm:table-cell">Delivered</TableHead>
+                      <TableHead className="hidden sm:table-cell">Missed</TableHead>
+                      <TableHead className="hidden sm:table-cell">Pending</TableHead>
                       <TableHead>Success Rate</TableHead>
-                      <TableHead>Last Call-In</TableHead>
-                      <TableHead>Last Delivered</TableHead>
+                      <TableHead className="hidden sm:table-cell">Last Call-In</TableHead>
+                      <TableHead className="hidden sm:table-cell">Last Delivered</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {userRows.map((row) => (
                       <TableRow key={row.id}>
-                        <TableCell className="font-medium text-text">{row.name}</TableCell>
+                        <TableCell className="font-medium text-text">
+                          {row.name}
+                          <div className="mt-1 text-xs font-normal text-text-muted sm:hidden">
+                            Total: {row.total_reminders} | IVR: {row.ivr_reminders} | Admin: {row.admin_reminders}
+                          </div>
+                          <div className="mt-1 text-xs font-normal text-text-muted sm:hidden">
+                            Delivered: {row.delivered} | Missed: {row.missed} | Pending: {row.pending}
+                          </div>
+                          <div className="mt-1 text-xs font-normal text-text-muted sm:hidden">
+                            Last call-in: {row.last_call_in ? formatDateTime(row.last_call_in) : 'Never'}
+                          </div>
+                          <div className="mt-1 text-xs font-normal text-text-muted sm:hidden">
+                            Last delivered: {row.last_delivered ? formatDateTime(row.last_delivered) : 'Never'}
+                          </div>
+                        </TableCell>
                         <TableCell>
                           <StatusBadge status={row.status as Parameters<typeof StatusBadge>[0]['status']} />
                         </TableCell>
-                        <TableCell>{row.total_reminders}</TableCell>
-                        <TableCell>{row.ivr_reminders}</TableCell>
-                        <TableCell>{row.admin_reminders}</TableCell>
-                        <TableCell>{row.delivered}</TableCell>
-                        <TableCell>{row.missed}</TableCell>
-                        <TableCell>{row.pending}</TableCell>
+                        <TableCell className="hidden sm:table-cell">{row.total_reminders}</TableCell>
+                        <TableCell className="hidden sm:table-cell">{row.ivr_reminders}</TableCell>
+                        <TableCell className="hidden sm:table-cell">{row.admin_reminders}</TableCell>
+                        <TableCell className="hidden sm:table-cell">{row.delivered}</TableCell>
+                        <TableCell className="hidden sm:table-cell">{row.missed}</TableCell>
+                        <TableCell className="hidden sm:table-cell">{row.pending}</TableCell>
                         <TableCell className={successRateClass(row.success_rate)}>
                           {row.success_rate}%
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="hidden sm:table-cell">
                           {row.last_call_in ? formatDateTime(row.last_call_in) : 'Never'}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="hidden sm:table-cell">
                           {row.last_delivered ? formatDateTime(row.last_delivered) : 'Never'}
                         </TableCell>
                       </TableRow>

@@ -150,7 +150,7 @@ export function UserDetailPage() {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
+      <div className="mb-6 flex items-start gap-3 sm:items-center">
         <button
           onClick={() => navigate('/users')}
           className="text-text-muted hover:text-text transition-colors"
@@ -160,10 +160,10 @@ export function UserDetailPage() {
         <h1 className="text-2xl font-semibold text-text">{user.name}</h1>
       </div>
 
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Left column — edit form */}
-        <div className="col-span-2">
-          <div className="bg-surface border border-border rounded-lg p-6">
+        <div className="lg:col-span-2">
+          <div className="bg-surface border border-border rounded-lg p-4 sm:p-6">
             <h2 className="font-medium text-text mb-5">Account Details</h2>
 
             <form onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -307,17 +307,18 @@ export function UserDetailPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 mt-8">
+              <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
                 <Button
                   type="button"
                   variant="ghost"
+                  className="w-full sm:w-auto"
                   onClick={() => reset()}
                 >
                   Discard
                 </Button>
                 <Button
                   type="submit"
-                  className="bg-primary text-primary-foreground"
+                  className="w-full bg-primary text-primary-foreground sm:w-auto"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? 'Saving…' : 'Save Changes'}
@@ -328,7 +329,7 @@ export function UserDetailPage() {
         </div>
 
         {/* Right column */}
-        <div className="space-y-4">
+        <div className="space-y-4 lg:min-w-0">
           {/* Card 1: Account Status */}
           <div className="bg-surface border border-border rounded-lg p-5">
             <h2 className="font-medium text-text mb-3">Account Status</h2>
@@ -405,16 +406,17 @@ export function UserDetailPage() {
 
       {/* PIN Reset Modal */}
       <Dialog open={pinModalOpen} onOpenChange={setPinModalOpen}>
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>New PIN</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            <div className="flex items-center justify-between bg-background border border-border rounded-lg px-6 py-4">
-              <span className="font-mono text-2xl tracking-widest text-text">{newPin}</span>
+            <div className="flex items-center justify-between gap-3 bg-background border border-border rounded-lg px-4 py-4 sm:px-6">
+              <span className="min-w-0 break-all font-mono text-xl tracking-[0.2em] text-text sm:text-2xl sm:tracking-widest">{newPin}</span>
               <Button
                 variant="ghost"
                 size="sm"
+                className="shrink-0"
                 onClick={() => navigator.clipboard.writeText(newPin ?? '')}
               >
                 <i className="ti ti-copy text-base" />

@@ -1,4 +1,5 @@
 // Main dashboard — delivery stats, scheduler health, recent reminders
+import { type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useDashboardStats, useRecentReminders } from '@/hooks/useDashboard'
 import { StatCard } from '@/components/shared/StatCard'
@@ -26,6 +27,12 @@ export function DashboardPage() {
   const { data: stats, isLoading: statsLoading, error: statsError } = useDashboardStats()
   const { data: recentReminders, isLoading: remindersLoading, error: remindersError } = useRecentReminders()
 
+  const handleRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, reminderId: string) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return
+    event.preventDefault()
+    navigate(`/reminders/${reminderId}`)
+  }
+
   return (
     <div>
       {/* Header */}
@@ -42,7 +49,7 @@ export function DashboardPage() {
       )}
 
       {/* Stats row */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
         {statsLoading ? (
           <>
             <div className="bg-border animate-pulse rounded h-16" />
@@ -104,16 +111,17 @@ export function DashboardPage() {
       </div>
 
       {/* Quick actions */}
-      <div className="flex items-center gap-3 mb-6">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
         <Button
           variant="outline"
+          className="w-full sm:w-auto"
           onClick={() => navigate('/users/new')}
         >
           <i className="ti ti-user-plus mr-2" />
           New User
         </Button>
         <Button
-          className="bg-primary text-primary-foreground"
+          className="w-full bg-primary text-primary-foreground sm:w-auto"
           onClick={() => navigate('/reminders/new')}
         >
           <i className="ti ti-bell-plus mr-2" />
@@ -129,7 +137,7 @@ export function DashboardPage() {
       )}
 
       <div className="bg-surface border border-border rounded-lg overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+        <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between border-b border-border">
           <h2 className="font-medium text-text">Recent Reminders</h2>
           <button
             onClick={() => navigate('/reminders')}
@@ -146,7 +154,7 @@ export function DashboardPage() {
                 <TableHead>User</TableHead>
                 <TableHead>Scheduled</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Repeat</TableHead>
+                <TableHead className="hidden sm:table-cell">Repeat</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -166,19 +174,24 @@ export function DashboardPage() {
                 recentReminders.map((reminder) => (
                   <TableRow
                     key={reminder.id}
-                    className="cursor-pointer hover:bg-muted/40"
+                    className="cursor-pointer hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                    tabIndex={0}
                     onClick={() => navigate(`/reminders/${reminder.id}`)}
+                    onKeyDown={(event) => handleRowKeyDown(event, reminder.id)}
                   >
                     <TableCell className="font-medium text-text">
                       {reminder.users?.name ?? 'Unknown'}
                     </TableCell>
                     <TableCell className="text-sm text-text">
                       {formatDateTime(reminder.scheduled_at, reminder.users?.timezone)}
+                      <div className="mt-1 text-xs text-text-muted sm:hidden">
+                        Repeat: {formatRepeat(reminder)}
+                      </div>
                     </TableCell>
                     <TableCell>
                       <StatusBadge status={reminder.status as Parameters<typeof StatusBadge>[0]['status']} />
                     </TableCell>
-                    <TableCell className="text-text-muted text-sm">
+                    <TableCell className="hidden text-text-muted text-sm sm:table-cell">
                       {formatRepeat(reminder)}
                     </TableCell>
                   </TableRow>

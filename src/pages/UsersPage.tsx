@@ -1,8 +1,7 @@
 // Users list — sortable, searchable table of all user accounts
-import { useState } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUsers, useUpdateUserStatus } from '@/hooks/useUsers'
-import type { User } from '@/hooks/useUsers'
+import { useUsers } from '@/hooks/useUsers'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { formatPhone } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -16,30 +15,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-
-function statusToggleLabel(status: User['status']): string {
-  if (status === 'active') return 'Suspend'
-  if (status === 'suspended') return 'Activate'
-  return 'Enable'
-}
-
-function nextStatus(status: User['status']): string {
-  if (status === 'active') return 'suspended'
-  if (status === 'suspended') return 'active'
-  return 'active'
-}
 
 export function UsersPage() {
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const { data: users, isLoading, error } = useUsers()
-  const updateStatus = useUpdateUserStatus()
 
   const filtered = users?.filter(u => {
     const q = search.toLowerCase()
@@ -50,16 +30,22 @@ export function UsersPage() {
     )
   }) ?? []
 
+  const handleRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, userId: string) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return
+    event.preventDefault()
+    navigate(`/users/${userId}`)
+  }
+
   return (
     <div>
       {/* Header */}
-      <div className="flex items-start justify-between mb-6">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-text mb-1">Users</h1>
           <p className="text-text-muted text-sm">Manage user accounts.</p>
         </div>
         <Button
-          className="bg-primary text-primary-foreground"
+          className="w-full bg-primary text-primary-foreground sm:w-auto"
           onClick={() => navigate('/users/new')}
         >
           Add User
@@ -72,7 +58,7 @@ export function UsersPage() {
           placeholder="Search by name or phone..."
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="max-w-sm"
+          className="w-full max-w-sm"
         />
       </div>
 
@@ -90,10 +76,9 @@ export function UsersPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
-              <TableHead>Primary Phone</TableHead>
-              <TableHead>Secondary Phone</TableHead>
+              <TableHead className="hidden sm:table-cell">Primary Phone</TableHead>
+              <TableHead className="hidden sm:table-cell">Secondary Phone</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -112,42 +97,31 @@ export function UsersPage() {
               </TableRow>
             )}
             {filtered.map(user => (
-              <TableRow key={user.id}>
+              <TableRow
+                key={user.id}
+                className="cursor-pointer hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                tabIndex={0}
+                onClick={() => navigate(`/users/${user.id}`)}
+                onKeyDown={(event) => handleRowKeyDown(event, user.id)}
+              >
                 <TableCell>
                   <div className="font-medium text-text">{user.name}</div>
+                  <div className="mt-1 text-xs text-text-muted sm:hidden">
+                    {formatPhone(user.primary_phone)}
+                  </div>
+                  <div className="mt-1 text-xs text-text-muted sm:hidden">
+                    {user.secondary_phone ? formatPhone(user.secondary_phone) : 'No secondary phone'}
+                  </div>
                   {user.notes && (
                     <div className="text-xs text-text-muted">{user.notes}</div>
                   )}
                 </TableCell>
-                <TableCell>{formatPhone(user.primary_phone)}</TableCell>
-                <TableCell>
+                <TableCell className="hidden sm:table-cell">{formatPhone(user.primary_phone)}</TableCell>
+                <TableCell className="hidden sm:table-cell">
                   {user.secondary_phone ? formatPhone(user.secondary_phone) : '—'}
                 </TableCell>
                 <TableCell>
                   <StatusBadge status={user.status as Parameters<typeof StatusBadge>[0]['status']} />
-                </TableCell>
-                <TableCell className="text-right">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                        <i className="ti ti-dots-vertical text-base text-text-muted" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => navigate(`/users/${user.id}`)}>
-                        <i className="ti ti-edit mr-2" />
-                        Edit
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() =>
-                          updateStatus.mutate({ id: user.id, status: nextStatus(user.status) })
-                        }
-                      >
-                        <i className="ti ti-refresh mr-2" />
-                        {statusToggleLabel(user.status)}
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
                 </TableCell>
               </TableRow>
             ))}

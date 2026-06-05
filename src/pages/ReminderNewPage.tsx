@@ -255,7 +255,7 @@ export function ReminderNewPage() {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
+      <div className="mb-6 flex items-start gap-3 sm:items-center">
         <button
           onClick={() => navigate('/reminders')}
           className="text-text-muted hover:text-text transition-colors"
@@ -266,7 +266,7 @@ export function ReminderNewPage() {
       </div>
 
       {/* Form card */}
-      <div className="bg-surface border border-border rounded-lg p-6 max-w-2xl">
+      <div className="bg-surface border border-border rounded-lg p-4 sm:p-6 max-w-2xl">
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           {submitError && (
             <Alert variant="destructive" className="mb-6">
@@ -342,14 +342,14 @@ export function ReminderNewPage() {
             <div className="space-y-2">
               <Label>Callback Number</Label>
               <div className="space-y-2">
-                <label className="flex items-center gap-2 cursor-pointer">
+                <label className="flex items-start gap-2 cursor-pointer sm:items-center">
                   <input
                     type="radio"
                     value="primary"
                     className="accent-primary"
                     {...register('callback_type')}
                   />
-                  <span className="text-sm text-text">
+                  <span className="text-sm leading-6 text-text break-words">
                     Primary phone:{' '}
                     {selectedUser
                       ? formatPhone(selectedUser.primary_phone)
@@ -358,20 +358,20 @@ export function ReminderNewPage() {
                 </label>
 
                 {selectedUser?.secondary_phone && (
-                  <label className="flex items-center gap-2 cursor-pointer">
+                  <label className="flex items-start gap-2 cursor-pointer sm:items-center">
                     <input
                       type="radio"
                       value="secondary"
                       className="accent-primary"
                       {...register('callback_type')}
                     />
-                    <span className="text-sm text-text">
+                    <span className="text-sm leading-6 text-text break-words">
                       Secondary phone: {formatPhone(selectedUser.secondary_phone)}
                     </span>
                   </label>
                 )}
 
-                <label className="flex items-center gap-2 cursor-pointer">
+                <label className="flex items-start gap-2 cursor-pointer sm:items-center">
                   <input
                     type="radio"
                     value="custom"
@@ -382,7 +382,7 @@ export function ReminderNewPage() {
                 </label>
 
                 {watchedCallbackType === 'custom' && (
-                  <div className="pl-6">
+                  <div className="pl-0 sm:pl-6">
                     <Controller
                       name="custom_callback"
                       control={control}
@@ -428,9 +428,9 @@ export function ReminderNewPage() {
               )}
 
               <Tabs defaultValue="upload">
-                <TabsList>
-                  <TabsTrigger value="upload">Upload File</TabsTrigger>
-                  <TabsTrigger value="record">Record</TabsTrigger>
+                <TabsList className="h-auto w-full flex-wrap justify-start">
+                  <TabsTrigger className="flex-1 whitespace-normal text-center sm:flex-none" value="upload">Upload File</TabsTrigger>
+                  <TabsTrigger className="flex-1 whitespace-normal text-center sm:flex-none" value="record">Record</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="upload" className="pt-3">
@@ -454,7 +454,7 @@ export function ReminderNewPage() {
                 </TabsContent>
 
                 <TabsContent value="record" className="pt-3">
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     {!isRecording ? (
                       <Button
                         type="button"
@@ -494,7 +494,7 @@ export function ReminderNewPage() {
                 name="is_repeating"
                 control={form.control}
                 render={({ field }) => (
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-start gap-3 sm:items-center">
                     <Switch
                       checked={field.value}
                       onCheckedChange={(checked) => {
@@ -516,7 +516,7 @@ export function ReminderNewPage() {
               />
 
               {watchedIsRepeating && (
-                <div className="ml-2 pl-4 space-y-4 border-l-2 border-border">
+                <div className="space-y-4 border-t border-border pt-4 sm:ml-2 sm:border-l-2 sm:border-t-0 sm:pl-4 sm:pt-0">
                   {/* Repeat type */}
                   <div className="space-y-1">
                     <Label>Repeat type</Label>
@@ -638,7 +638,7 @@ export function ReminderNewPage() {
 
                   {/* Monthly — day pattern */}
                   {watchedRepeatType === 'monthly_day' && (
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div className="space-y-1">
                         <Label>Week</Label>
                         <Controller
@@ -704,7 +704,7 @@ export function ReminderNewPage() {
                       id="repeat_end_date"
                       type="date"
                       min={watchedScheduledDate || new Date().toISOString().split('T')[0]}
-                      className={dateTimeInputClass + ' w-48'}
+                      className={dateTimeInputClass + ' w-full sm:w-48'}
                       {...register('repeat_end_date')}
                     />
                   </div>
@@ -714,17 +714,18 @@ export function ReminderNewPage() {
           </div>
 
           {/* Actions */}
-          <div className="flex items-center gap-3 mt-8">
+          <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
             <Button
               type="button"
               variant="ghost"
+              className="w-full sm:w-auto"
               onClick={() => navigate('/reminders')}
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              className="bg-primary text-primary-foreground"
+              className="w-full bg-primary text-primary-foreground sm:w-auto"
               disabled={isSubmitting}
             >
               {isSubmitting ? 'Creating…' : 'Create Reminder'}

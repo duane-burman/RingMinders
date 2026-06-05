@@ -94,12 +94,12 @@ export function CallLogPage() {
       </div>
 
       {/* Filter bar */}
-      <div className="flex flex-wrap gap-3 mb-4">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <Select
           value={directionFilter}
           onValueChange={(val) => setDirectionFilter(val === 'all' ? '' : val)}
         >
-          <SelectTrigger className="w-44">
+          <SelectTrigger className="w-full sm:w-44">
             <SelectValue placeholder="All Directions" />
           </SelectTrigger>
           <SelectContent>
@@ -113,7 +113,7 @@ export function CallLogPage() {
           value={statusFilter}
           onValueChange={(val) => setStatusFilter(val === 'all' ? '' : val)}
         >
-          <SelectTrigger className="w-44">
+          <SelectTrigger className="w-full sm:w-44">
             <SelectValue placeholder="All Statuses" />
           </SelectTrigger>
           <SelectContent>
@@ -130,7 +130,7 @@ export function CallLogPage() {
           value={outcomeFilter}
           onValueChange={(val) => setOutcomeFilter(val === 'all' ? '' : val)}
         >
-          <SelectTrigger className="w-52">
+          <SelectTrigger className="w-full sm:w-52">
             <SelectValue placeholder="All Outcomes" />
           </SelectTrigger>
           <SelectContent>
@@ -148,7 +148,7 @@ export function CallLogPage() {
           value={userFilter}
           onValueChange={(val) => setUserFilter(val === 'all' ? '' : val)}
         >
-          <SelectTrigger className="w-48">
+          <SelectTrigger className="w-full sm:w-48">
             <SelectValue placeholder="All Users" />
           </SelectTrigger>
           <SelectContent>
@@ -161,7 +161,7 @@ export function CallLogPage() {
           </SelectContent>
         </Select>
 
-        <div className="flex items-end gap-2">
+        <div className="grid grid-cols-1 gap-3 sm:flex sm:items-end sm:gap-2">
           <div className="space-y-1">
             <Label htmlFor="from_date" className="text-xs text-text-muted">From</Label>
             <input
@@ -199,14 +199,14 @@ export function CallLogPage() {
                   <TableRow>
                     <TableHead>Date/Time</TableHead>
                     <TableHead>User</TableHead>
-                    <TableHead>Direction</TableHead>
-                    <TableHead>From</TableHead>
-                    <TableHead>To</TableHead>
+                    <TableHead className="hidden sm:table-cell">Direction</TableHead>
+                    <TableHead className="hidden sm:table-cell">From</TableHead>
+                    <TableHead className="hidden sm:table-cell">To</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Duration</TableHead>
-                    <TableHead>Outcome</TableHead>
-                    <TableHead>Error</TableHead>
-                    <TableHead>Twilio SID</TableHead>
+                    <TableHead className="hidden sm:table-cell">Duration</TableHead>
+                    <TableHead className="hidden sm:table-cell">Outcome</TableHead>
+                    <TableHead className="hidden sm:table-cell">Error</TableHead>
+                    <TableHead className="hidden sm:table-cell">Twilio SID</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -227,17 +227,38 @@ export function CallLogPage() {
                       <TableRow key={call.id}>
                         <TableCell className="text-sm text-text">
                           {formatDateTime(call.created_at, 'America/New_York')}
+                          <div className="mt-1 text-xs text-text-muted sm:hidden">
+                            {call.direction}
+                          </div>
+                          <div className="mt-1 text-xs text-text-muted sm:hidden">
+                            {formatDuration(call.duration_seconds)}
+                          </div>
                         </TableCell>
                         <TableCell className="font-medium text-text">
                           {call.users?.name ?? 'Unknown'}
+                          <div className="mt-1 text-xs font-normal text-text-muted sm:hidden">
+                            From: {formatPhone(call.from_number)}
+                          </div>
+                          <div className="mt-1 text-xs font-normal text-text-muted sm:hidden">
+                            To: {formatPhone(call.to_number)}
+                          </div>
+                          <div className="mt-1 text-xs font-normal text-text-muted sm:hidden">
+                            Outcome: {formatOutcome(call.outcome)}
+                          </div>
+                          <div className="mt-1 text-xs font-normal text-destructive sm:hidden">
+                            Error: {truncateError(call.error_message)}
+                          </div>
+                          <div className="mt-1 font-mono text-xs font-normal text-text-muted sm:hidden">
+                            SID: {truncateSid(call.twilio_call_sid)}
+                          </div>
                         </TableCell>
-                        <TableCell className={`text-sm font-medium capitalize ${directionClass(call.direction)}`}>
+                        <TableCell className={`hidden text-sm font-medium capitalize sm:table-cell ${directionClass(call.direction)}`}>
                           {call.direction}
                         </TableCell>
-                        <TableCell className="text-sm text-text">
+                        <TableCell className="hidden text-sm text-text sm:table-cell">
                           {formatPhone(call.from_number)}
                         </TableCell>
-                        <TableCell className="text-sm text-text">
+                        <TableCell className="hidden text-sm text-text sm:table-cell">
                           {formatPhone(call.to_number)}
                         </TableCell>
                         <TableCell className={`text-sm font-medium ${statusClass(call.call_status)}`}>
@@ -245,16 +266,16 @@ export function CallLogPage() {
                             ? 'No Answer'
                             : call.call_status.charAt(0).toUpperCase() + call.call_status.slice(1)}
                         </TableCell>
-                        <TableCell className="text-sm text-text">
+                        <TableCell className="hidden text-sm text-text sm:table-cell">
                           {formatDuration(call.duration_seconds)}
                         </TableCell>
-                        <TableCell className="text-sm text-text">
+                        <TableCell className="hidden text-sm text-text sm:table-cell">
                           {formatOutcome(call.outcome)}
                         </TableCell>
-                        <TableCell className="text-destructive text-xs">
+                        <TableCell className="hidden text-destructive text-xs sm:table-cell">
                           {truncateError(call.error_message)}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="hidden sm:table-cell">
                           <button
                             type="button"
                             onClick={() => void handleCopySid(call.twilio_call_sid)}

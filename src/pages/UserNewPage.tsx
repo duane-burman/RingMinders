@@ -91,7 +91,7 @@ export function UserNewPage() {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
+      <div className="mb-6 flex items-start gap-3 sm:items-center">
         <button
           onClick={() => navigate('/users')}
           className="text-text-muted hover:text-text transition-colors"
@@ -102,7 +102,7 @@ export function UserNewPage() {
       </div>
 
       {/* Form card */}
-      <div className="bg-surface border border-border rounded-lg p-6 max-w-2xl">
+      <div className="bg-surface border border-border rounded-lg p-4 sm:p-6 max-w-2xl">
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           {submitError && (
             <Alert variant="destructive" className="mb-6">
@@ -171,18 +171,19 @@ export function UserNewPage() {
             {/* PIN */}
             <div className="space-y-1">
               <Label htmlFor="pin">PIN</Label>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
                 <Input
                   id="pin"
                   placeholder="4-digit PIN"
                   maxLength={4}
-                  className="w-36"
+                  className="w-full sm:w-36"
                   {...register('pin')}
                 />
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
+                  className="w-full sm:w-auto"
                   onClick={handleGeneratePin}
                 >
                   Generate PIN
@@ -273,17 +274,18 @@ export function UserNewPage() {
           </div>
 
           {/* Actions */}
-          <div className="flex items-center gap-3 mt-8">
+          <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
             <Button
               type="button"
               variant="ghost"
+              className="w-full sm:w-auto"
               onClick={() => navigate('/users')}
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              className="bg-primary text-primary-foreground"
+              className="w-full bg-primary text-primary-foreground sm:w-auto"
               disabled={isSubmitting}
             >
               {isSubmitting ? 'Creating…' : 'Create User'}

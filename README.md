@@ -19,3 +19,15 @@ Full product specification: [`docs/PIF.md`](docs/PIF.md)
 ## Status
 
 In development.
+
+## Recent Admin UI Updates
+
+- Detail and form screens now stack cleanly on mobile and narrow widths instead of compressing side rails or action rows.
+- Dense admin tables now use a mobile-specific treatment that keeps the core columns visible and folds secondary metadata into the primary cells.
+- `Reminders` and `Users` now use row-selectable list navigation instead of per-row action menus on the table itself.
+- Desktop layouts and workflows were preserved; the responsive pass was intentionally UI-only.
+
+## Follow-Up Notes
+
+- `Call Log` remains desktop-first for real diagnostics. Mobile keeps the compact readable layout, but does not currently restore a mobile copy action for Twilio SID values.
+- The main Vite client bundle still triggers the large-chunk warning during `npm run build`. A separate code-splitting pass is the right follow-up rather than mixing that work into the responsive merge.

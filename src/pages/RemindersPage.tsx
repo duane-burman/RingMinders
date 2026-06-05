@@ -1,8 +1,7 @@
 // Reminders list — view all reminders across all users
-import { useState } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { toast } from 'sonner'
-import { useReminders, useCancelReminder } from '@/hooks/useReminders'
+import { useReminders } from '@/hooks/useReminders'
 import { useUsers } from '@/hooks/useUsers'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { formatDateTime, formatPhone, formatRepeat } from '@/lib/utils'
@@ -23,16 +22,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
 
 
 export function RemindersPage() {
@@ -40,7 +29,6 @@ export function RemindersPage() {
   const [statusFilter, setStatusFilter] = useState('pending')
   const [sourceFilter, setSourceFilter] = useState('')
   const [userFilter, setUserFilter] = useState('')
-  const [cancelId, setCancelId] = useState<string | null>(null)
 
   const { data: reminders, isLoading, error } = useReminders({
     status: statusFilter || undefined,
@@ -49,29 +37,23 @@ export function RemindersPage() {
   })
 
   const { data: users } = useUsers()
-  const cancelReminder = useCancelReminder()
 
-  const handleConfirmCancel = async () => {
-    if (!cancelId) return
-    try {
-      await cancelReminder.mutateAsync(cancelId)
-      toast.success('Reminder cancelled.')
-    } catch (err) {
-      toast.error(`Failed to cancel reminder: ${(err as Error).message}`)
-    }
-    setCancelId(null)
+  const handleRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, reminderId: string) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return
+    event.preventDefault()
+    navigate(`/reminders/${reminderId}`)
   }
 
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-text">Reminders</h1>
           <p className="text-text-muted text-sm">All scheduled and historical reminders.</p>
         </div>
         <Button
-          className="bg-primary text-primary-foreground"
+          className="w-full bg-primary text-primary-foreground sm:w-auto"
           onClick={() => navigate('/reminders/new')}
         >
           New Reminder
@@ -79,12 +61,12 @@ export function RemindersPage() {
       </div>
 
       {/* Filter bar */}
-      <div className="flex items-center gap-3 mb-4">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <Select
           value={statusFilter}
           onValueChange={(val) => setStatusFilter(val === 'all' ? '' : val)}
         >
-          <SelectTrigger className="w-44">
+          <SelectTrigger className="w-full sm:w-44">
             <SelectValue placeholder="All Statuses" />
           </SelectTrigger>
           <SelectContent>
@@ -101,7 +83,7 @@ export function RemindersPage() {
           value={sourceFilter}
           onValueChange={(val) => setSourceFilter(val === 'all' ? '' : val)}
         >
-          <SelectTrigger className="w-40">
+          <SelectTrigger className="w-full sm:w-40">
             <SelectValue placeholder="All Sources" />
           </SelectTrigger>
           <SelectContent>
@@ -115,7 +97,7 @@ export function RemindersPage() {
           value={userFilter}
           onValueChange={(val) => setUserFilter(val === 'all' ? '' : val)}
         >
-          <SelectTrigger className="w-48">
+          <SelectTrigger className="w-full sm:w-48">
             <SelectValue placeholder="All Users" />
           </SelectTrigger>
           <SelectContent>
@@ -137,110 +119,91 @@ export function RemindersPage() {
       ) : (
         <div className="bg-surface border border-border rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>User</TableHead>
-                <TableHead>Scheduled</TableHead>
-                <TableHead>Callback Number</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Delivery Method</TableHead>
-                <TableHead>Attempts</TableHead>
-                <TableHead>Source</TableHead>
-                <TableHead>Repeat</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading ? (
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center text-text-muted py-12">
-                    Loading reminders...
-                  </TableCell>
+                  <TableHead>User</TableHead>
+                  <TableHead>Scheduled</TableHead>
+                  <TableHead className="hidden sm:table-cell">Callback Number</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="hidden sm:table-cell">Delivery Method</TableHead>
+                  <TableHead className="hidden sm:table-cell">Attempts</TableHead>
+                  <TableHead className="hidden sm:table-cell">Source</TableHead>
+                  <TableHead className="hidden sm:table-cell">Repeat</TableHead>
                 </TableRow>
-              ) : !reminders || reminders.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={8} className="text-center text-text-muted py-12">
-                    No reminders found.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                reminders.map((reminder) => (
-                  <TableRow key={reminder.id}>
-                    <TableCell className="font-medium text-text">
-                      {reminder.users?.name ?? 'Unknown'}
-                    </TableCell>
-                    <TableCell className="text-sm text-text">
-                      {formatDateTime(reminder.scheduled_at, reminder.users?.timezone)}
-                    </TableCell>
-                    <TableCell className="text-sm text-text">
-                      {formatPhone(reminder.callback_number)}
-                    </TableCell>
-                    <TableCell>
-                      <StatusBadge status={reminder.status as Parameters<typeof StatusBadge>[0]['status']} />
-                    </TableCell>
-                    <TableCell className="text-sm text-text">
-                      {reminder.delivery_method
-                        ? reminder.delivery_method === 'human' ? 'Human' : 'Voicemail'
-                        : <span className="text-text-muted">—</span>
-                      }
-                    </TableCell>
-                    <TableCell className="text-sm text-text">
-                      {reminder.delivery_attempts}
-                    </TableCell>
-                    <TableCell className="text-sm text-text">
-                      {reminder.source === 'ivr' ? 'IVR' : 'Admin'}
-                    </TableCell>
-                    <TableCell className="text-text-muted text-sm">{formatRepeat(reminder)}</TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-1">
-                        <button
-                          onClick={() => navigate(`/reminders/${reminder.id}`)}
-                          className="p-1.5 text-text-muted hover:text-text transition-colors"
-                          title="View / Edit"
-                        >
-                          <i className="ti ti-edit text-base" />
-                        </button>
-                        {reminder.status === 'pending' && (
-                          <button
-                            onClick={() => setCancelId(reminder.id)}
-                            className="p-1.5 text-text-muted hover:text-destructive transition-colors"
-                            title="Cancel"
-                          >
-                            <i className="ti ti-x text-base" />
-                          </button>
-                        )}
-                      </div>
+              </TableHeader>
+              <TableBody>
+                {isLoading ? (
+                  <TableRow>
+                    <TableCell colSpan={8} className="text-center text-text-muted py-12">
+                      Loading reminders...
                     </TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+                ) : !reminders || reminders.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={8} className="text-center text-text-muted py-12">
+                      No reminders found.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  reminders.map((reminder) => (
+                    <TableRow
+                      key={reminder.id}
+                      className="cursor-pointer hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                      tabIndex={0}
+                      onClick={() => navigate(`/reminders/${reminder.id}`)}
+                      onKeyDown={(event) => handleRowKeyDown(event, reminder.id)}
+                    >
+                      <TableCell className="font-medium text-text">
+                        {reminder.users?.name ?? 'Unknown'}
+                        <div className="mt-1 text-xs font-normal text-text-muted sm:hidden">
+                          {formatPhone(reminder.callback_number)}
+                        </div>
+                        <div className="mt-1 text-xs font-normal text-text-muted sm:hidden">
+                          {reminder.source === 'ivr' ? 'IVR' : 'Admin'}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-sm text-text">
+                        {formatDateTime(reminder.scheduled_at, reminder.users?.timezone)}
+                        <div className="mt-1 text-xs text-text-muted sm:hidden">
+                          Repeat: {formatRepeat(reminder)}
+                        </div>
+                        <div className="mt-1 text-xs text-text-muted sm:hidden">
+                          Attempts: {reminder.delivery_attempts}
+                        </div>
+                        <div className="mt-1 text-xs text-text-muted sm:hidden">
+                          Delivery: {reminder.delivery_method
+                            ? reminder.delivery_method === 'human' ? 'Human' : 'Voicemail'
+                            : '—'}
+                        </div>
+                      </TableCell>
+                      <TableCell className="hidden text-sm text-text sm:table-cell">
+                        {formatPhone(reminder.callback_number)}
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge status={reminder.status as Parameters<typeof StatusBadge>[0]['status']} />
+                      </TableCell>
+                      <TableCell className="hidden text-sm text-text sm:table-cell">
+                        {reminder.delivery_method
+                          ? reminder.delivery_method === 'human' ? 'Human' : 'Voicemail'
+                          : <span className="text-text-muted">—</span>
+                        }
+                      </TableCell>
+                      <TableCell className="hidden text-sm text-text sm:table-cell">
+                        {reminder.delivery_attempts}
+                      </TableCell>
+                      <TableCell className="hidden text-sm text-text sm:table-cell">
+                        {reminder.source === 'ivr' ? 'IVR' : 'Admin'}
+                      </TableCell>
+                      <TableCell className="hidden text-text-muted text-sm sm:table-cell">{formatRepeat(reminder)}</TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
           </div>
         </div>
       )}
-
-      {/* Cancel confirmation dialog */}
-      <AlertDialog open={!!cancelId} onOpenChange={(open: boolean) => { if (!open) setCancelId(null) }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Cancel this reminder?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to cancel this reminder? This cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={handleConfirmCancel}
-            >
-              Cancel Reminder
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   )
 }

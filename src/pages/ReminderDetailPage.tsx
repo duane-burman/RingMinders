@@ -302,7 +302,7 @@ export function ReminderDetailPage() {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
+      <div className="mb-6 flex items-start gap-3 sm:items-center">
         <button
           onClick={() => navigate('/reminders')}
           className="text-text-muted hover:text-text transition-colors"
@@ -315,10 +315,10 @@ export function ReminderDetailPage() {
         </div>
       </div>
 
-      <div className="flex gap-6 items-start">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         {/* Left column — main edit form */}
         <div className="flex-1 min-w-0">
-          <div className="bg-surface border border-border rounded-lg p-6">
+          <div className="bg-surface border border-border rounded-lg p-4 sm:p-6">
 
             {/* Read-only banner for non-pending reminders */}
             {!isPending && (
@@ -372,7 +372,7 @@ export function ReminderDetailPage() {
                 <div className="space-y-2">
                   <Label>Callback Number</Label>
                   <div className="space-y-2">
-                    <label className={cn('flex items-center gap-2', isPending ? 'cursor-pointer' : 'opacity-60')}>
+                    <label className={cn('flex items-start gap-2 sm:items-center', isPending ? 'cursor-pointer' : 'opacity-60')}>
                       <input
                         type="radio"
                         value="primary"
@@ -380,14 +380,14 @@ export function ReminderDetailPage() {
                         className="accent-primary"
                         {...register('callback_type')}
                       />
-                      <span className="text-sm text-text">
+                      <span className="text-sm leading-6 text-text break-words">
                         Primary phone:{' '}
                         {userRecord ? formatPhone(userRecord.primary_phone) : '—'}
                       </span>
                     </label>
 
                     {userRecord?.secondary_phone && (
-                      <label className={cn('flex items-center gap-2', isPending ? 'cursor-pointer' : 'opacity-60')}>
+                      <label className={cn('flex items-start gap-2 sm:items-center', isPending ? 'cursor-pointer' : 'opacity-60')}>
                         <input
                           type="radio"
                           value="secondary"
@@ -395,13 +395,13 @@ export function ReminderDetailPage() {
                           className="accent-primary"
                           {...register('callback_type')}
                         />
-                        <span className="text-sm text-text">
+                        <span className="text-sm leading-6 text-text break-words">
                           Secondary phone: {formatPhone(userRecord.secondary_phone)}
                         </span>
                       </label>
                     )}
 
-                    <label className={cn('flex items-center gap-2', isPending ? 'cursor-pointer' : 'opacity-60')}>
+                    <label className={cn('flex items-start gap-2 sm:items-center', isPending ? 'cursor-pointer' : 'opacity-60')}>
                       <input
                         type="radio"
                         value="custom"
@@ -413,7 +413,7 @@ export function ReminderDetailPage() {
                     </label>
 
                     {watchedCallbackType === 'custom' && (
-                      <div className="pl-6">
+                      <div className="pl-0 sm:pl-6">
                         <Controller
                           name="custom_callback"
                           control={control}
@@ -466,9 +466,9 @@ export function ReminderDetailPage() {
 
                   {isPending && (
                     <Tabs defaultValue="upload">
-                      <TabsList>
-                        <TabsTrigger value="upload">Upload File</TabsTrigger>
-                        <TabsTrigger value="record">Record</TabsTrigger>
+                      <TabsList className="h-auto w-full flex-wrap justify-start">
+                        <TabsTrigger className="flex-1 whitespace-normal text-center sm:flex-none" value="upload">Upload File</TabsTrigger>
+                        <TabsTrigger className="flex-1 whitespace-normal text-center sm:flex-none" value="record">Record</TabsTrigger>
                       </TabsList>
 
                       <TabsContent value="upload" className="pt-3">
@@ -492,7 +492,7 @@ export function ReminderDetailPage() {
                       </TabsContent>
 
                       <TabsContent value="record" className="pt-3">
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-3">
                           {!isRecording ? (
                             <Button
                               type="button"
@@ -532,7 +532,7 @@ export function ReminderDetailPage() {
                     name="is_repeating"
                     control={form.control}
                     render={({ field }) => (
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-start gap-3 sm:items-center">
                         <Switch
                           checked={field.value}
                           disabled={!isPending}
@@ -555,7 +555,7 @@ export function ReminderDetailPage() {
                   />
 
                   {watchedIsRepeating && (
-                    <div className="ml-2 pl-4 space-y-4 border-l-2 border-border">
+                    <div className="space-y-4 border-t border-border pt-4 sm:ml-2 sm:border-l-2 sm:border-t-0 sm:pl-4 sm:pt-0">
                       {/* Repeat type */}
                       <div className="space-y-1">
                         <Label>Repeat type</Label>
@@ -683,7 +683,7 @@ export function ReminderDetailPage() {
 
                       {/* Monthly — day pattern */}
                       {watchedRepeatType === 'monthly_day' && (
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                           <div className="space-y-1">
                             <Label>Week</Label>
                             <Controller
@@ -752,7 +752,7 @@ export function ReminderDetailPage() {
                           type="date"
                           min={watchedScheduledDate || new Date().toISOString().split('T')[0]}
                           disabled={!isPending}
-                          className={dateTimeInputClass + ' w-48'}
+                          className={dateTimeInputClass + ' w-full sm:w-48'}
                           {...register('repeat_end_date')}
                         />
                       </div>
@@ -763,17 +763,18 @@ export function ReminderDetailPage() {
 
               {/* Form actions — only for pending */}
               {isPending && (
-                <div className="flex items-center gap-3 mt-8">
+                <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
                   <Button
                     type="button"
                     variant="ghost"
+                    className="w-full sm:w-auto"
                     onClick={() => navigate('/reminders')}
                   >
                     Cancel
                   </Button>
                   <Button
                     type="submit"
-                    className="bg-primary text-primary-foreground"
+                    className="w-full bg-primary text-primary-foreground sm:w-auto"
                     disabled={isSubmitting || (!isDirty && !audioBase64)}
                   >
                     {isSubmitting ? 'Saving…' : 'Save Changes'}
@@ -785,7 +786,7 @@ export function ReminderDetailPage() {
         </div>
 
         {/* Right column — status, cancel, create similar */}
-        <div className="w-72 shrink-0 space-y-4">
+        <div className="w-full shrink-0 space-y-4 lg:w-72">
           {/* Status card */}
           <div className="bg-surface border border-border rounded-lg p-4 space-y-3">
             <h2 className="text-sm font-semibold text-text">Status</h2>
@@ -793,22 +794,22 @@ export function ReminderDetailPage() {
               <StatusBadge status={reminder.status as Parameters<typeof StatusBadge>[0]['status']} />
             </div>
             <dl className="space-y-1.5 text-sm">
-              <div className="flex justify-between">
+              <div className="flex flex-col gap-0.5 sm:flex-row sm:items-start sm:justify-between">
                 <dt className="text-text-muted">Scheduled</dt>
-                <dd className="text-text text-right">
+                <dd className="text-text sm:text-right">
                   {formatDateTime(reminder.scheduled_at, timezone)}
                 </dd>
               </div>
-              <div className="flex justify-between">
+              <div className="flex flex-col gap-0.5 sm:flex-row sm:items-start sm:justify-between">
                 <dt className="text-text-muted">Source</dt>
                 <dd className="text-text">{reminder.source === 'ivr' ? 'IVR' : 'Admin'}</dd>
               </div>
-              <div className="flex justify-between">
+              <div className="flex flex-col gap-0.5 sm:flex-row sm:items-start sm:justify-between">
                 <dt className="text-text-muted">Attempts</dt>
                 <dd className="text-text">{reminder.delivery_attempts}</dd>
               </div>
               {reminder.delivery_method && (
-                <div className="flex justify-between">
+                <div className="flex flex-col gap-0.5 sm:flex-row sm:items-start sm:justify-between">
                   <dt className="text-text-muted">Delivered via</dt>
                   <dd className="text-text">
                     {reminder.delivery_method === 'human' ? 'Human' : 'Voicemail'}
@@ -816,9 +817,9 @@ export function ReminderDetailPage() {
                 </div>
               )}
               {reminder.delivered_at && (
-                <div className="flex justify-between">
+                <div className="flex flex-col gap-0.5 sm:flex-row sm:items-start sm:justify-between">
                   <dt className="text-text-muted">Delivered at</dt>
-                  <dd className="text-text text-right">
+                  <dd className="text-text sm:text-right">
                     {formatDateTime(reminder.delivered_at, timezone)}
                   </dd>
                 </div>
