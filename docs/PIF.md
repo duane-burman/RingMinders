@@ -631,6 +631,8 @@ When a repeating reminder is delivered or reaches final status, the system calcu
 
 Supabase Auth handles admin login with email/password. Admin users are created directly in Supabase Auth (or via an initial seed script). The React app uses `supabase.auth.signInWithPassword()` and checks for an active session on every protected route. RLS policies ensure only authenticated users can access any data.
 
+The login route should load directly without being hidden behind a generic application-level loading shell. Protected admin routes may lazy-load their page content, but the authenticated app frame (sidebar, navigation, and layout shell) should remain mounted during page transitions.
+
 ### 10.2 Dashboard
 
 The dashboard provides an at-a-glance view of system health:
@@ -851,7 +853,16 @@ Status badge color mapping — use consistently across all views:
 
 No other libraries may be added without explicit instruction. If a need arises that seems to require a new library, stop and ask.
 
-### 12.3 Project Structure
+### 12.3 Frontend Delivery Constraints
+
+- The admin UI remains desktop-first, but all primary screens must stay readable and usable on narrow/mobile widths.
+- Dense operational tables may use a mobile-specific presentation that keeps the core fields visible while folding secondary metadata into the primary cells.
+- Inline destructive actions in dense list views should be minimized when the preferred workflow is to open the detail screen and act with full context.
+- Route-level code splitting is preferred for heavier admin surfaces. Large screens such as reports, call logs, reminder editing, and user management may load as separate client chunks rather than being bundled into the initial payload.
+- Lazy loading must preserve the authenticated shell during protected-route transitions. Loading fallbacks should be scoped to page content rather than replacing the entire admin UI frame.
+- Vendor chunking may be used conservatively in the build pipeline when needed to keep the initial client bundle within a reasonable size, but the chunking strategy should stay simple and be revisited if the dependency graph changes significantly.
+
+### 12.4 Project Structure
 
 The following structure is mandatory. Do not create folders or files outside this structure without explicit instruction.
 
@@ -871,7 +882,7 @@ src/
     index.ts      ← Any additional custom TypeScript types
 ```
 
-### 12.4 Data Fetching Rules
+### 12.5 Data Fetching Rules
 
 - Every Supabase query lives in a custom hook in `src/hooks/`. Never query Supabase directly inside a component.
 - All hooks use TanStack Query (`useQuery`, `useMutation`). No raw `useEffect` data fetching.
