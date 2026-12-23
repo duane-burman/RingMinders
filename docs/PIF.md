@@ -622,6 +622,7 @@ When a repeating reminder is delivered or reaches final status, the system calcu
 - Weekly: next occurrence of any day in `repeat_days_of_week` after current `scheduled_at`
 - Monthly date: same `repeat_day_of_month` in the next month
 - Monthly day pattern: calculate the Nth weekday of the next month using `repeat_week_of_month` and `repeat_day_of_week`
+- All types: the local time of day is kept across daylight saving changes, and occurrences already in the past are skipped rather than called late
 
 ---
 

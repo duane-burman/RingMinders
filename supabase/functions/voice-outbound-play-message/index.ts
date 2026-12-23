@@ -11,6 +11,10 @@ const BASE_URL = `${Deno.env.get('SUPABASE_URL')}/functions/v1`
 const LOG = (step: string, data?: Record<string, unknown>) =>
   console.log(JSON.stringify({ fn: 'voice-outbound-play-message', step, ...(data ? { data } : {}) }))
 
+// Database errors must not interrupt the call, but they must show up in the function logs
+const LOG_ERROR = (step: string, reminderId: string, error: { code?: string; message: string }) =>
+  console.error(JSON.stringify({ fn: 'voice-outbound-play-message', step, reminderId, code: error.code, error: error.message }))
+
 
 function redirect(url: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -91,7 +95,7 @@ serve(async (req: Request) => {
   }
 
   // Mark delivered — idempotent update, safe if called on repeat
-  await supabaseAdmin
+  const { error: deliveredError } = await supabaseAdmin
     .from('reminders')
     .update({
       status: 'delivered',
@@ -99,6 +103,7 @@ serve(async (req: Request) => {
       delivered_at: new Date().toISOString(),
     })
     .eq('id', reminderId)
+  if (deliveredError) LOG_ERROR('mark-delivered', reminderId, deliveredError)
 
   const playUrl6 = `${BASE_URL}/voice-recording-proxy?url=${encodeURIComponent(reminder.recording_url)}`
   LOG('return-6')

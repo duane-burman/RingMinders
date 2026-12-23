@@ -11,6 +11,11 @@ import { supabaseAdmin } from '../_shared/supabase.ts'
 
 const LOG = (step: string, data?: Record<string, unknown>) =>
   console.log(JSON.stringify({ fn: 'voice-outbound-status', step, ...(data ? { data } : {}) }))
+
+// Database errors must not interrupt the call, but they must show up in the function logs
+const LOG_ERROR = (step: string, reminderId: string, error: { code?: string; message: string }) =>
+  console.error(JSON.stringify({ fn: 'voice-outbound-status', step, reminderId, code: error.code, error: error.message }))
+
 serve(async (req: Request) => {
   LOG('entry', { method: req.method })
 
@@ -55,15 +60,16 @@ serve(async (req: Request) => {
   // ── Call completed ─────────────────────────────────────────────────────────
   if (callStatus === 'completed') {
     // Update the initiated call log entry to completed
-    await supabaseAdmin
+    const { error: callLogError } = await supabaseAdmin
       .from('call_log')
       .update({ call_status: 'completed' })
       .eq('twilio_call_sid', callSid)
+    if (callLogError) LOG_ERROR('update-call-log', reminderId, callLogError)
 
     // If reminder is still in_progress, the voicemail fallthrough path was taken
     // (human path updates to 'delivered' in voice-outbound-play-message before this fires)
     if (reminder.status === 'in_progress') {
-      await supabaseAdmin
+      const { error: voicemailError } = await supabaseAdmin
         .from('reminders')
         .update({
           status: 'voicemail',
@@ -71,6 +77,7 @@ serve(async (req: Request) => {
           delivered_at: new Date().toISOString(),
         })
         .eq('id', reminderId)
+      if (voicemailError) LOG_ERROR('mark-voicemail', reminderId, voicemailError)
     }
 
     return emptyTwiml
@@ -92,17 +99,18 @@ serve(async (req: Request) => {
 
   if (currentAttempts >= maxAttempts) {
     // All retries exhausted — mark missed
-    await supabaseAdmin
+    const { error: missedError } = await supabaseAdmin
       .from('reminders')
       .update({
         status: 'missed',
         last_attempt_at: new Date().toISOString(),
       })
       .eq('id', reminderId)
+    if (missedError) LOG_ERROR('mark-missed', reminderId, missedError)
   } else {
     // Queue for retry
     const nextRetry = new Date(Date.now() + intervalMinutes * 60 * 1000).toISOString()
-    await supabaseAdmin
+    const { error: retryError } = await supabaseAdmin
       .from('reminders')
       .update({
         status: 'pending',
@@ -110,10 +118,11 @@ serve(async (req: Request) => {
         next_retry_at: nextRetry,
       })
       .eq('id', reminderId)
+    if (retryError) LOG_ERROR('queue-retry', reminderId, retryError)
   }
 
   // Log the failed call attempt
-  await supabaseAdmin.from('call_log').insert({
+  const { error: insertError } = await supabaseAdmin.from('call_log').insert({
     user_id: reminder.user_id,
     reminder_id: reminderId,
     direction: 'outbound',
@@ -124,6 +133,7 @@ serve(async (req: Request) => {
     outcome: 'reminder_missed',
     error_message: callStatus === 'failed' ? `Twilio call failed: ${callStatus}` : null,
   })
+  if (insertError) LOG_ERROR('insert-call-log', reminderId, insertError)
 
   return emptyTwiml
 })
